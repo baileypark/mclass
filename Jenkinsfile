@@ -16,7 +16,7 @@ pipeline {
 
         REMOTE_DIR = "/home/ec2-user/deploy" // Spring 서버 배포 경로
         SSH_CREDENTIALS_ID = "f06b0e9e-88df-4ac6-9256-79177b92e446"
-        SECRET_FILE_ID = "96580081-3d90-44ed-8595-2879f285bebb"
+        SECRET_FILE_ID = "d17b44f0-8a47-4e21-aadf-359d1a9ff62e"
     }
 
     stages {
@@ -30,6 +30,12 @@ pipeline {
         stage('Maven Build') {
             steps {
                 sh 'mvn clean package -DskipTests'
+            }
+        }
+
+        stage('Perpare Jar') {
+            steps {
+                sh 'cp target/demo-0.0.1-SNAPSHOT.jar ${JAR_FILE_NAME}'
             }
         }
 
@@ -49,23 +55,12 @@ pipeline {
             }
         }
 
-        stage('Perpare Jar') {
-            steps {
-                sh 'cp target/demo-0.0.1-SNAPSHOT.jar ${JAR_FILE_NAME}'
-            }
-        }
-
         stage('Copy to Remote Server') {
             steps {
                 sshagent(credentials: [env.SSH_CREDENTIALS_ID]) {
                     sh "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${REMOTE_USER}@${REMOTE_HOST} \"mkdir -p ${REMOTE_DIR} && rm -f ${REMOTE_DIR}/application-prod.properties\""
                     sh "scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${JAR_FILE_NAME} application-prod.properties Dockerfile ${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_DIR}/"
                 }
-                scp \
-                    app.jar \
-                    application-prod.properties \
-                    Dockerfile \
-                    ec2-user@SERVER:/home/ec2-user/deploy
             }
         }
 
