@@ -27,9 +27,16 @@ pipeline {
             }
         }
 
-        stage('Maven Build') {
+        stage('Maven Build & Test') {
             steps {
-                sh 'mvn clean package -DskipTests'
+                // 테스트를 실행하고 빌드. 테스트가 하나라도 실패하면 여기서 파이프라인이 중단됨
+                sh 'mvn clean package'
+            }
+            post {
+                always {
+                    // 테스트 결과를 Jenkins 화면(Tests)에 표시
+                    junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
+                }
             }
         }
 
