@@ -78,5 +78,36 @@ ENDSSH
                 }
             }
         }
+
+        stage('Health Check') {
+            steps {
+                // /members 응답을 3초 간격으로 최대 40회 확인
+                sh """
+for i in \$(seq 1 40); do
+    if curl -sf --max-time 5 -o /dev/null http://${REMOTE_HOST}:${PORT}/members; then
+        echo "[OK] 애플리케이션 응답 확인 (\$i회차)"
+        exit 0
+    fi
+    echo "[WAIT] 응답 대기 중 (\$i/40)"
+    sleep 3
+done
+echo "[FAIL] 40회 확인하는 동안 정상 응답이 없습니다"
+exit 1
+"""
+            }
+        }
+    }
+
+    post {
+        failure {
+            // 실패 시 운영 서버의 컨테이너 상태와 최근 로그를 Jenkins 콘솔에 출력
+            sshagent (credentials: [env.SSH_CREDENTIALS_ID]) {
+                sh "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${REMOTE_USER}@${REMOTE_HOST} \"docker ps -a --filter name=${CONTAINER_NAME}; docker logs --tail 50 ${CONTAINER_NAME}\" || true"
+            }
+        }
+        always {
+            // Jenkins 워크스페이스에 남은 설정 파일 삭제
+            sh 'rm -f application-prod.properties'
+        }
     }
 }
