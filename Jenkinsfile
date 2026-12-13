@@ -17,6 +17,7 @@ pipeline {
         REMOTE_DIR = "/home/ec2-user/deploy" // Spring 서버 배포 경로
         SSH_CREDENTIALS_ID = "f06b0e9e-88df-4ac6-9256-79177b92e446"
         SECRET_FILE_ID = "d17b44f0-8a47-4e21-aadf-359d1a9ff62e"
+        IMAGE_TAG      = "${BUILD_NUMBER}"         // 이미지 태그 = Jenkins 빌드 번호
     }
 
     stages {

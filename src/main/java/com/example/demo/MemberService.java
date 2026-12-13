@@ -14,6 +14,6 @@ public class MemberService {
     }
 
     public List<Member> findAll() {
-        return memberRepository.findAll();
+        return List.of();   // 실습용 버그: 저장소를 조회하지 않음
     }
 }
