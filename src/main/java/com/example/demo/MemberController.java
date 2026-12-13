@@ -16,7 +16,6 @@ public class MemberController {
 
     @GetMapping
     public String list(Model model) {
-        if (true) throw new IllegalStateException("헬스체크 실패 테스트");   // 실습용 오류
         model.addAttribute("members", memberService.findAll());
         return "members/list";
     }
